@@ -1,0 +1,62 @@
+services:
+    {{ instance.droneName }}:
+        image: "{{ instance.droneImage |default('drone/drone:latest')}}"
+        restart: unless-stopped
+        stop_grace_period: 10s
+        ports:
+            - "{{ instance.dronePort }}:443"
+        extra_hosts:
+            - host.docker.internal:host-gateway
+        environment:
+{% if instance.githubID is defined %}
+            DRONE_GITHUB_CLIENT_ID: "{{ instance.githubID }}"
+            DRONE_GITHUB_CLIENT_SECRET: "{{ instance.githubSecret }}"
+{% else %}
+            DRONE_GITLAB_CLIENT_ID: "{{ instance.gitlabId }}"
+            DRONE_GITLAB_CLIENT_SECRET: "{{ instance.gitlabSecret }}"
+{% endif %}
+            DRONE_RPC_SECRET: "{{ instance.rpcSecret }}"
+            DRONE_SERVER_HOST: "{{ instance.droneName }}.{{ instance.domainName }}"
+            DRONE_SERVER_PROTO: "{{ instance.proto |default('https')}}"
+            DRONE_TLS_CERT: "{{ instance.droneCert }}"
+            DRONE_TLS_KEY: "{{ instance.droneKey }}"
+{% if instance.droneAdminUser is defined %}
+            DRONE_USER_CREATE: "username:{{ instance.droneAdminUser }},admin:true"
+{% endif %}
+            DRONE_CLEANUP_DISABLED: 1"{{ instance.deadline |default('true')}}"
+            DRONE_CLEANUP_DEADLINE_PENDING: "{{ instance.deadlinePending |default('8h')}}"
+            DRONE_CLEANUP_DEADLINE_RUNNING: "{{ instance.deadlineRunning |default('24h')}}"
+
+            DRONE_AGENTS_ENABLED: "true"
+
+            DRONE_DATABASE_DRIVER: "postgres"
+{% if instance.droneDB is defined %}
+            DRONE_DATABASE_DATASOURCE: "postgres://{{ instance.droneDBUser }}:{{ instance.droneDBPass }}@{{instance.DBHost }}:5432/{{instance.droneDB }}?sslmode=disable"
+{% endif %}
+{% if instance.treeConfigSupport is defined %}
+            DRONE_YAML_ENDPOINT: http://{{ instance.droneName }}-tree-config:3000
+            DRONE_YAML_SECRET: "{{ instance.yamlSecret }}"
+{% endif %}
+        volumes:
+            - "{{ instance.droneCert}}:{{ instance.droneCert}}"
+            - "{{ instance.droneKey}}:{{ instance.droneKey}}"
+            - /var/{{ instance.droneName }}-server:/data
+
+{% if instance.treeConfigSupport is defined %}
+    {{ instance.droneName }}-tree-config:
+        image: "{{ instance.droneTreeConfigImage |default('bitsbeats/drone-tree-config')}}"
+        environment:
+            PLUGIN_DEBUG: true
+            PLUGIN_CONCAT: true
+            PLUGIN_FALLBACK: true
+            PLUGIN_MAXDEPTH: 4
+            PLUGIN_CACHE_TTL: 0s
+            PLUGIN_SECRET: "{{ instance.yamlSecret }}"
+            GITHUB_TOKEN: "{{ instance.gitHubtoken }}"
+            PLUGIN_ALLOW_LIST_FILE: /drone-tree-config-matchfile
+            PLUGIN_CONSIDER_FILE: drone-consider
+        volumes:
+          - /opt/drone-server/drone-tree-config-matchfile:/drone-tree-config-matchfile
+        restart: always
+{% endif %}
+

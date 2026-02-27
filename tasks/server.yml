@@ -1,0 +1,37 @@
+- name: Generate docker template {{ instance.droneName }}
+  template:
+        src: templates/docker-compose.yml.j2
+        dest: "/etc/drone/{{ instance.droneName }}.yml"
+        mode: 0644
+
+- name: add drone user
+  postgresql_user:
+    name: "{{ instance.droneDBUser }}"
+    password: "{{ instance.droneDBPass }}"
+    encrypted: true
+    state: present
+  become: true
+  become_user: postgres
+
+- name: Create database
+  postgresql_db:
+    name: "{{ instance.droneDB }}"
+    owner: "{{ instance.droneDBUser }}"
+  become: true
+  become_user: postgres
+
+- name: client auth for postgresql
+  lineinfile:
+    dest: /etc/postgresql/17/main/pg_hba.conf
+    backup: no
+    regexp: '^drone'
+    line: 'host     {{ instance.droneDB }}      {{ instance.droneDBUser }} 172.21.0.0/16        scram-sha-256'
+  notify:
+    - restart postgresql
+
+- name: Create and start services {{ instance.droneName }}
+  community.docker.docker_compose_v2:
+        project_src: "/etc/drone"
+        files: "{{ instance.droneName }}.yml"
+        pull: always
+        state: present

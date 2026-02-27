@@ -1,0 +1,27 @@
+
+- name: drone directory
+  file:
+        path: /etc/drone
+        state: directory
+
+
+- include_tasks: server.yml
+  when: droneServer is defined
+  with_items: "{{ drone }}"
+  loop_control:
+    loop_var: instance
+
+- include_tasks: configurationRunner.yml
+  when: droneRunner is defined
+
+- include_tasks:
+    file: runner.yml
+    apply:
+      tags:
+            - runner
+  when: droneRunner is defined
+  with_items: "{{ drone }}"
+  loop_control:
+    loop_var: instance
+  tags:
+    - runner

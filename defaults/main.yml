@@ -1,0 +1,18 @@
+
+drone:
+    - githubID: ID # or gitlabId
+      githubSecret: SECRET # or gitlabSecret
+      droneName: droneci
+      domainName: dang.ovh
+      rpcSecret: SECRET
+      dronePort: 443
+      droneCert: CERT
+      droneKey: KEY
+      droneDB: drone
+      droneDBUser: drone
+      droneDBPass: drone
+#      DBHost: host.docker.internal
+#      droneAdminUser:
+#      treeConfigSupport: true
+
+

@@ -1,0 +1,29 @@
+DRONE_RPC_SECRET={{ item.rpcSecret }}
+DRONE_RPC_HOST={{ item.droneName }}.{{ item.domainName }}
+DRONE_RPC_PROTO="{{ item.proto |default('https')}}"
+DRONE_RUNNER_CAPACITY={{ item.runnerCapacity |default('1') }}
+DRONE_RUNNER_NAME={{ DRONE_RUNNER_NAME }}
+
+{% if item.DRONE_NETRC_CLONE_ONLY is defined %}
+DRONE_NETRC_CLONE_ONLY={{ item.DRONE_NETRC_CLONE_ONLY }}
+{% endif %}
+
+{% if item.DRONE_RUNNER_MAX_PROCS is defined %}
+DRONE_RUNNER_MAX_PROCS={{ item.DRONE_RUNNER_MAX_PROCS }}
+{% endif %}
+
+{% if DRONE_RUNNER_LABELS is defined %}
+DRONE_RUNNER_LABELS={{ DRONE_RUNNER_LABELS }}
+{% endif %}
+
+{% if item.DRONE_TMATE_ENABLED is defined %}
+DRONE_TMATE_ENABLED={{ item.DRONE_TMATE_ENABLED }}
+{% endif %}
+
+DRONE_LOG_FILE=/var/log/{{ item.droneName }}.log
+DRONE_LOG_FILE_MAX_SIZE=10
+DRONE_LOG_FILE_MAX_AGE=30
+DRONE_LOG_FILE_MAX_BACKUPS=7
+DRONE_DEBUG=true
+DRONE_TRACE=true
+DRONE_LOGS_COLOR=true

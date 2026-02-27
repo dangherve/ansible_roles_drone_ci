@@ -1,0 +1,32 @@
+
+
+#ansible_processor_cores
+#ansible_processor_vcpus
+#DRONE_RUNNER_MAX_PROCS to define
+
+- name: Generate drone exec config
+  template:
+    src: drone.j2
+    dest: /etc/drone-runner-exec/config_{{ item.droneName }}_runner
+    mode: 0644
+  vars:
+    DRONE_RUNNER_NAME: "{{ansible_hostname}}_exec_{{ droneArchitecture }}_runner"
+    DRONE_RUNNER_LABELS: "{{ droneRunnerLabel|default(omit) }}"
+  with_items: "{{ drone }}"
+
+- name: install drone service
+  command: drone-runner-exec service install --config=/etc/drone-runner-exec/config_{{ item.droneName }}_runner --name={{ item.droneName }}Runner
+  args:
+    creates: /etc/systemd/system/{{ item.droneName }}Runner.service
+  with_items: "{{ drone }}"
+
+- name: start drone exec service
+  service:
+    name: "{{ item.droneName }}Runner"
+    enabled: yes
+    state: restarted
+#  when: drone_exec == "enable"
+  with_items: "{{ drone }}"
+
+
+

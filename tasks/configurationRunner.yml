@@ -1,0 +1,29 @@
+#possible arch amd64 i386 arm arm64
+#look how to use ansible_architecture got x86_64 for amd64
+- name: Download drone
+  get_url:
+    url: https://github.com/drone-runners/drone-runner-exec/releases/latest/download/drone_runner_exec_linux_{{ droneArchitecture }}.tar.gz
+    dest: /root/
+    mode: '0440'
+
+- name: Unarchive drone
+  unarchive:
+    src: /root/drone_runner_exec_linux_{{ droneArchitecture }}.tar.gz
+    dest: /usr/local/bin
+    remote_src: yes
+
+- name: create directory
+  file:
+    path: "/etc/drone-runner-exec"
+    state: directory
+    owner: root
+    group: root
+    mode: 0755
+
+- name: copy file
+  copy:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    mode: "{{ item.permission|default(omit)}}"
+  with_items: "{{ files }}"
+
