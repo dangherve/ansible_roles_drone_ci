@@ -1,18 +1,25 @@
+drone_config_dir: /etc/drone
 
 drone:
     - githubID: ID # or gitlabId
       githubSecret: SECRET # or gitlabSecret
-      droneName: droneci
-      domainName: dang.ovh
+      githubtoken: TOKEN
+      name: NAME
+      domainName: DOMAIN
       rpcSecret: SECRET
-      dronePort: 443
-      droneCert: CERT
-      droneKey: KEY
-      droneDB: drone
-      droneDBUser: drone
-      droneDBPass: drone
-#      DBHost: host.docker.internal
-#      droneAdminUser:
-#      treeConfigSupport: true
-
-
+      port: 4443
+      sslCert: CERT
+      sslKey: KEY
+      db: DB
+      dbUser: USER
+      dbPass: PASS
+      dbHost: host.docker.internal
+      adminUser: adminUser
+      treeConfigSupport: true
+      yamlSecret: SECRET
+      #to use our own image one provide have limitation
+      #nolimit # remove limitation read https://docs.drone.io/enterprise/
+      #oss => open source
+      droneImage: imageName
+      droneTags: nolimit
+      version: v2.27.2
